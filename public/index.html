@@ -1,0 +1,28 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nuestro Atlas</title><meta name="theme-color" content="#0A0A0A">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="login" class="login"><h1>Nuestro Atlas</h1><p>Arnulfo &amp; Dania</p>
+<input id="code" type="password" placeholder="Código de acceso"><button id="enter" class="btn">Entrar 🖤</button><small id="lerr"></small></div>
+<div id="app" hidden>
+<header><h1>Nuestro Atlas</h1><p>Arnulfo &amp; Dania · lugares que queremos vivir juntos</p>
+<small id="since"></small>
+<div class="stats"><span id="stats"></span><div class="bar"><i id="bar"></i></div></div></header>
+<nav class="tabs"><button data-t="list" class="on">Lista</button><button data-t="map">Mapa</button><button data-t="disc">Descubrir</button><button data-t="mem">Recuerdos</button></nav>
+<main>
+<section id="p-list" class="panel on">
+<div class="tools"><input id="q" placeholder="Buscar…"><select id="fs"><option value="all">Todos</option><option value="p">Pendientes</option><option value="v">Visitados</option></select>
+<select id="fc"><option value="">Categoría</option></select><select id="fw"><option value="">Quién</option><option>Arnulfo</option><option>Dania</option></select></div>
+<div class="tools"><button class="btn" id="add">+ Agregar lugar</button><button class="btn alt" id="surprise">¿A dónde vamos hoy?</button><button class="btn alt" id="expcsv">CSV</button><button class="btn alt" id="expjson">JSON</button></div>
+<div id="list"></div></section>
+<section id="p-disc" class="panel"><div class="tools"><input id="dq" placeholder="ej. cafés tranquilos cerca de Polanco"><button class="btn" id="dgo">Buscar</button></div>
+<div class="tools"><select id="dc"></select><button class="btn alt" id="dzone">Explorar esta zona</button><button class="btn alt" id="dplan">Plan de una cita</button></div>
+<h3 class="serif">Quizá les guste</h3><small id="dmsg"></small><div id="dlist"></div></section>
+<section id="p-mem" class="panel"><div id="mem"></div></section>
+<div id="map"></div></main></div>
+<dialog id="dlg"></dialog><div id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script></body></html>
