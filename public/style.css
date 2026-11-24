@@ -25,3 +25,4 @@ dialog label{display:block;margin:8px 0 3px;font-size:13px;color:var(--g)}dialog
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:#eee}.leaflet-popup-content a{color:var(--p1)}
 @media(max-width:800px){main{display:block;height:auto}.panel,#map{display:none}.panel.on{display:block}#map.on{display:block;height:70vh}}
 @media(min-width:801px){.tabs button[data-t=map]{display:none}#map{display:block!important}}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.95) saturate(.5)}
