@@ -4,7 +4,9 @@ exports.handler=async(e)=>{
  const q=e.queryStringParameters||{};
  const t=q.t==="dismissed"?"dismissed":"places";
  const base=`${process.env.SUPABASE_URL}/rest/v1/${t}`;
- const h={apikey:process.env.SUPABASE_SERVICE_KEY,Authorization:`Bearer ${process.env.SUPABASE_SERVICE_KEY}`,"content-type":"application/json",Prefer:"return=representation"};
+ const K=process.env.SUPABASE_SERVICE_KEY||"";
+const h={apikey:K,"content-type":"application/json",Prefer:"return=representation"};
+if(!K.startsWith("sb_"))h.Authorization=`Bearer ${K}`;
  let url=base,opt={method:e.httpMethod,headers:h};
  if(e.httpMethod==="GET")url+="?select=*&order=created_at.desc";
  else if(e.httpMethod==="POST"){opt.body=e.body;if(t==="dismissed")h.Prefer="resolution=ignore-duplicates,return=representation";}
