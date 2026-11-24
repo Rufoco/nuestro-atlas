@@ -12,7 +12,7 @@ let inited=false;
 function init(){if(inited){render();return}inited=true;
  $("#fc").innerHTML+=CATS.map(c=>`<option>${c}</option>`).join("");$("#dc").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
  map=L.map("map").setView([19.4326,-99.1332],11);
- L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO"}).addTo(map);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
  layer=L.layerGroup().addTo(map);sLayer=L.layerGroup().addTo(map);
  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
  ["q","fs","fc","fw"].forEach(i=>$("#"+i).oninput=render);
