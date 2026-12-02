@@ -47,7 +47,7 @@ function render(){const v=places.filter(p=>p.visited).length,n=places.length;
  <a class="btn sm alt" target="_blank" href="${gm(p)}">Abrir en Google Maps</a><a class="btn sm alt" target="_blank" href="${dir(p)}">Cómo llegar</a>
  <button class="btn sm alt" data-a="c">Centrar</button><button class="btn sm alt" data-a="e">Editar</button><button class="btn sm alt" data-a="d">Eliminar</button></div></div>`).join("")||"<p>Aún no hay lugares. ¡Agreguen el primero!</p>";
  $("#list").querySelectorAll(".card").forEach(el=>el.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,places.find(p=>p.id===el.dataset.id))));
- layer.clearLayers();places.filter(p=>p.lat!=null).forEach(p=>L.marker([p.lat,p.lng],{icon:icon("💗",p.visited?"v":"")}).addTo(layer).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.notes||"")}<br><a target=_blank href="${gm(p)}">Abrir en Google Maps</a> · <a target=_blank href="${dir(p)}">Cómo llegar</a>`))}
+ layer.clearLayers();places.filter(p=>p.lat!=null).forEach(p=>L.marker([p.lat,p.lng],{icon:icon(p.added_by==="Arnulfo"?"💙":"💗",p.visited?"v":"")}).addTo(layer).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.notes||"")}<br><a target=_blank href="${gm(p)}">Abrir en Google Maps</a> · <a target=_blank href="${dir(p)}">Cómo llegar</a>`))}
 function fit(){const pts=places.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]);if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:14})}
 async function act(a,p){
  if(a==="c"){if(innerWidth<=800)setTab("map");map.setView([p.lat,p.lng],16);return}
