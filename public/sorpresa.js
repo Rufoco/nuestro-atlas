@@ -7,12 +7,20 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const armed=d=>{const x=d.find(y=>/^sorpresa-(on|off)-/.test(y.osm_id));return !!x&&x.osm_id.startsWith("sorpresa-on")};
 const used=d=>d.some(y=>y.osm_id==="sorpresa");
 const st=document.createElement("style");
-st.textContent=`#sx{position:fixed;inset:0;z-index:200;background:radial-gradient(600px 400px at 50% 35%,rgba(232,135,156,.25),#09090b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:28px;text-align:center;animation:in .6s both}
-#sx p{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:#F4B6C2;max-width:420px;margin:0;min-height:30px}
-#sx h2{font-family:'Playfair Display',serif;font-style:italic;font-size:34px;color:#fff;margin:0}
-#sx .row{justify-content:center;position:relative;height:60px;width:260px}
-#sx .btn{font-size:18px;padding:12px 26px}
+st.textContent=`#sx{position:fixed;inset:0;z-index:200;overflow:hidden;background:radial-gradient(700px 480px at 50% 38%,rgba(232,135,156,.28),transparent 70%),radial-gradient(500px 360px at 85% 100%,rgba(244,182,194,.12),transparent 70%),#09090b;display:flex;align-items:center;justify-content:center;padding:24px;animation:sxin .8s both}
+@keyframes sxin{from{opacity:0}}
+#sx .box{position:relative;z-index:2;width:min(92vw,460px);min-height:320px;padding:38px 26px;border-radius:26px;text-align:center;background:linear-gradient(180deg,rgba(28,28,34,.95),rgba(17,17,20,.98));border:1px solid rgba(232,135,156,.35);box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 70px rgba(232,135,156,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+#sx .h{font-size:46px;animation:sxbeat 1.4s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(232,135,156,.8))}
+@keyframes sxbeat{50%{transform:scale(1.15)}}
+#sx p{font-family:'Playfair Display',serif;font-style:italic;font-size:21px;line-height:1.5;color:#F4B6C2;margin:0;min-height:96px;display:flex;align-items:center;justify-content:center}
+#sx h2{font-family:'Playfair Display',serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.25;margin:0;background:linear-gradient(135deg,#fff,#F4B6C2 55%,#E8879C);-webkit-background-clip:text;background-clip:text;color:transparent;animation:sxpop .8s both}
+@keyframes sxpop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+#sx .row{justify-content:center;position:relative;height:64px;width:290px;margin-top:6px}
+#sx .btn{font-size:17px;padding:13px 32px;border-radius:999px}
+#sxsi{position:absolute;left:0;box-shadow:0 8px 30px rgba(232,135,156,.5)}
 #sxno{position:absolute;right:0;transition:transform .25s}
+.sxf{position:absolute;bottom:-40px;opacity:0;z-index:1;pointer-events:none;animation:sxup linear infinite}
+@keyframes sxup{10%{opacity:.5}to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
 .fall{z-index:300!important}`;
 document.head.append(st);
 
@@ -32,16 +40,19 @@ document.querySelector("header h1").addEventListener("click",async()=>{
 });
 
 async function show(id){
- const o=document.createElement("div");o.id="sx";o.innerHTML='<p id="sxp"></p>';document.body.append(o);
+ const o=document.createElement("div");o.id="sx";
+ for(let i=0;i<16;i++){const f=document.createElement("span");f.className="sxf";f.textContent=["🖤","💗","✨"][i%3];f.style.left=Math.random()*100+"%";f.style.fontSize=(14+Math.random()*20)+"px";f.style.animationDuration=(7+Math.random()*7)+"s";f.style.animationDelay=(Math.random()*8)+"s";o.append(f)}
+ const box=document.createElement("div");box.className="box";box.innerHTML='<div class="h">🖤</div><p id="sxp"></p>';o.append(box);
+ document.body.append(o);
  const p=document.querySelector("#sxp");
- for(const m of MENSAJES){p.textContent="";for(const ch of m){p.textContent+=ch;await sleep(45)}await sleep(1600)}
- o.innerHTML=`<h2>${PREGUNTA}</h2><div class="row"><button class="btn" id="sxsi">Sí 💗</button><button class="btn alt" id="sxno">No</button></div>`;
+ for(const m of MENSAJES){p.textContent="";for(const ch of m){p.textContent+=ch;await sleep(45)}await sleep(1700)}
+ box.innerHTML=`<div class="h">💗</div><h2>${PREGUNTA}</h2><div class="row"><button class="btn" id="sxsi">Sí 💗</button><button class="btn alt" id="sxno">No</button></div>`;
  const no=document.querySelector("#sxno");
  const run=()=>{no.style.transform=`translate(${(Math.random()-.5)*240}px,${(Math.random()-.5)*300}px)`};
  no.onmouseenter=run;no.onclick=run;no.ontouchstart=e=>{e.preventDefault();run()};
  document.querySelector("#sxsi").onclick=async()=>{
   hearts();setTimeout(hearts,900);
-  o.innerHTML='<h2>Sabía que dirías que sí 🖤</h2><p>Te quiero muchísimo, Dania.</p><button class="btn alt" id="sxx">Cerrar</button>';
+  box.innerHTML='<div class="h">🖤</div><h2>Sabía que dirías que sí</h2><p style="min-height:0">Te quiero muchísimo, Dania.</p><button class="btn alt" id="sxx">Cerrar</button>';
   document.querySelector("#sxx").onclick=()=>o.remove();
   if(TEST)return;
   try{
