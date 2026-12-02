@@ -1,7 +1,7 @@
 (()=>{
-const LUGAR="NOMBRE DEL LUGAR";
-const MENSAJES=["Dania…","Este atlas lo hicimos para guardar los lugares que queríamos vivir juntos.","Y hoy, justo aquí, quiero preguntarte algo."];
-const PREGUNTA="¿Quieres ser mi novia?";
+const LUGAR="Tarde o Temprano";
+const MENSAJES=["Dania…","Este atlas lo hicimos para guardar los lugares que queremos conocer juntos.","Y hoy, justo aquí, quiero preguntarte algo."];
+const PREGUNTA="¿Quieres conocerlos como mi novia?";
 const TEST=location.hash==="#test";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const armed=d=>{const x=d.find(y=>/^sorpresa-(on|off)-/.test(y.osm_id));return !!x&&x.osm_id.startsWith("sorpresa-on")};
