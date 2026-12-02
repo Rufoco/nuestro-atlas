@@ -5,7 +5,7 @@ exports.handler=async(e)=>{
  if(!ok(e))return json(401,{error:"Código incorrecto"});
  const {lat,lng,cat="café",r="4000"}=e.queryStringParameters||{};
  const tag=TAGS[cat]||TAGS.otro;
- const qs=`[out:json][8];nwr${tag}["name"](around:${+r},${+lat},${+lng});out center 40;`;
+ const qs=`[out:json];nwr${tag}["name"](around:${+r},${+lat},${+lng});out center 40;`;
  for(const h of HOSTS){
   try{
    const res=await fetch(h,{method:"POST",body:"data="+encodeURIComponent(qs),headers:{"content-type":"application/x-www-form-urlencoded","User-Agent":"NuestroAtlas/1.0"},signal:AbortSignal.timeout(8000)});
