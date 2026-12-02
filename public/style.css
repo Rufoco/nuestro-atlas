@@ -83,3 +83,16 @@ dialog small{color:var(--mut)}
  .bar{margin-left:auto;margin-right:auto}
  .tabs{margin:10px auto 2px;width:calc(100% - 24px)}
 }
+
+:root{--a1:#9DB8FF;--a2:#5B8DEF}
+.card.Dania::before{background:linear-gradient(var(--p1),var(--p2))}
+.card.Arnulfo::before{background:linear-gradient(var(--a1),var(--a2))}
+.card.done::before{opacity:.4}
+.card.Arnulfo:hover{border-color:#2c3a5c;box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 0 1px rgba(91,141,239,.2)}
+.card.Dania:hover{border-color:#3a2d32}
+.card.Arnulfo .btn:not(.alt){background:linear-gradient(135deg,var(--a1),var(--a2));color:#071226}
+.card.Arnulfo .btn:not(.alt):hover{box-shadow:0 6px 20px rgba(91,141,239,.35)}
+.card.Arnulfo .btn.alt{color:var(--a1)}
+.card.Arnulfo .btn.alt:hover{border-color:var(--a2)}
+.tag.Arnulfo{background:rgba(91,141,239,.16);color:var(--a1);border-color:rgba(91,141,239,.45)}
+.tag.Dania{background:rgba(232,135,156,.16);color:var(--p1);border-color:rgba(232,135,156,.4)}
