@@ -40,7 +40,7 @@ function filtered(){const q=$("#q").value.toLowerCase(),s=$("#fs").value,c=$("#f
 function render(){const v=places.filter(p=>p.visited).length,n=places.length;
  $("#stats").textContent=`${n} lugares · ${v} visitados · ${n-v} por conocer`;$("#bar").style.width=n?v/n*100+"%":"0";
  const f=filtered();
- $("#list").innerHTML=f.map(p=>`<div class="card ${p.visited?"done":""}" data-id="${p.id}"><h4>${p.priority?"⭐ ":""}${esc(p.name)}</h4>
+ $("#list").innerHTML=f.map(p=>`<div class="card ${p.added_by} ${p.visited?"done":""}" data-id="${p.id}"><h4>${p.priority?"⭐ ":""}${esc(p.name)}</h4>
  <span class="tag ${p.added_by}">${esc(p.added_by)}</span><span class="tag">${esc(p.category)}</span>${p.visited?`<span class="tag">${"♥".repeat(p.rating||0)} ${p.visited_date||""}</span>`:""}
  <div style="font-size:13px;color:#aaa;margin-top:6px">${esc(p.address||"")}<br>${esc(p.notes||"")}</div>
  <div class="row"><button class="btn sm" data-a="v">${p.visited?"Desmarcar":"✓ Ya fuimos"}</button>
