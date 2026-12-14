@@ -8,12 +8,22 @@ const dir=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.ln
 async function enter(){try{code=$("#code").value||code;await load();localStorage.code=code;$("#login").hidden=true;$("#app").hidden=false;init()}catch(e){$("#lerr").textContent="Código incorrecto o servicio no disponible"}}
 $("#enter").onclick=enter;if(code){$("#code").value=code;enter()}
 async function load(){places=await api("api");dismissed=await api("api?t=dismissed")}
+let userPos=null,meLayer;
+function locate(center){
+ if(!navigator.geolocation)return toast("Tu dispositivo no permite ubicación");
+ navigator.geolocation.getCurrentPosition(p=>{
+  userPos={lat:p.coords.latitude,lng:p.coords.longitude};
+  if(meLayer)meLayer.remove();
+  meLayer=L.circleMarker([userPos.lat,userPos.lng],{radius:8,color:"#fff",weight:2,fillColor:"#4da3ff",fillOpacity:1}).addTo(map).bindPopup("Estás aquí");
+  if(center)map.setView([userPos.lat,userPos.lng],15);
+ },()=>toast("Activa el permiso de ubicación para buscar cerca de ti"),{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
 let inited=false;
 function init(){if(inited){render();return}inited=true;
  $("#fc").innerHTML+=CATS.map(c=>`<option>${c}</option>`).join("");$("#dc").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
  map=L.map("map").setView([19.4326,-99.1332],11);
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
- layer=L.layerGroup().addTo(map);sLayer=L.layerGroup().addTo(map);
+ layer=L.layerGroup().addTo(map);sLayer=L.layerGroup().addTo(map);const Loc=L.control({position:"topleft"});Loc.onAdd=()=>{const b=L.DomUtil.create("button","btn sm");b.textContent="📍";b.title="Mi ubicación";L.DomEvent.disableClickPropagation(b);b.onclick=()=>locate(true);return b};Loc.addTo(map);locate(true);
  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
  ["q","fs","fc","fw"].forEach(i=>$("#"+i).oninput=render);
  $("#add").onclick=()=>form();$("#surprise").onclick=surprise;
@@ -77,11 +87,11 @@ function form(p){const d=$("#dlg"),e=p||{};let pick={lat:e.lat,lng:e.lng,address
  $("#fs2").onclick=async()=>{if(!$("#fn").value||pick.lat==null)return toast("Falta nombre o ubicación");
   const body={name:$("#fn").value,category:$("#fcat").value,added_by:$("#fby").value,notes:$("#fno").value,priority:$("#fpr").checked,...pick};
   await api(p?"api?id="+p.id:"api",{method:p?"PATCH":"POST",body:JSON.stringify(body)});d.close();await load();render()}}
-function around(){const pts=places.filter(p=>p.lat!=null);if(!pts.length)return map.getCenter();return{lat:pts.reduce((a,p)=>a+p.lat,0)/pts.length,lng:pts.reduce((a,p)=>a+p.lng,0)/pts.length}}
+function around(){if(userPos)return userPos;const pts=places.filter(p=>p.lat!=null);if(!pts.length)return map.getCenter();return{lat:pts.reduce((a,p)=>a+p.lat,0)/pts.length,lng:pts.reduce((a,p)=>a+p.lng,0)/pts.length}}
 const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 async function recommend(){const cnt={};places.forEach(p=>cnt[p.category]=(cnt[p.category]||0)+1);
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2);if(!top.length)return $("#dmsg").textContent="Agreguen lugares para recibir sugerencias.";
- const liked=places.filter(p=>p.visited&&p.rating>=4);const base=liked[0]||places.find(p=>p.lat!=null);
+ const liked=places.filter(p=>p.visited&&p.rating>=4);const base=userPos||liked[0]||places.find(p=>p.lat!=null);
  let all=[];for(const [c,n] of top){const r=await explore(base.lat,base.lng,c,true,`Porque guardaron ${n} ${c}${n>1?"s":""}`);all=all.concat(r)}
  sugg=all.slice(0,8);drawSugg()}
 async function explore(lat,lng,cat,quiet,why){$("#dmsg").textContent="Buscando…";
