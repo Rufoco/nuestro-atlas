@@ -102,8 +102,14 @@ async function explore(lat,lng,cat,quiet,why){$("#dmsg").textContent="Buscando�
  catch{$("#dmsg").textContent="No pudimos cargar recomendaciones ahora";return[]}}
 async function freeSearch(){const t=$("#dq").value.toLowerCase();if(!t)return;
  const cat=CATS.find(c=>t.includes(c.normalize("NFD").replace(/[\u0300-\u036f]/g,"").slice(0,4))||t.includes(c.slice(0,4)))||(t.includes("cafe")?"café":$("#dc").value);
+ const hasZone=/\b(cerca de|en)\b/.test(t);
  const zone=t.replace(/.*\b(cerca de|en)\b/,"").trim()||t;
- try{const g=await api("geo?q="+encodeURIComponent(zone+", México"));if(!g.length)return toast("No encontré esa zona");$("#dc").value=cat;map.setView([g[0].lat,g[0].lng],14);await explore(g[0].lat,g[0].lng,cat)}catch{$("#dmsg").textContent="No pudimos cargar recomendaciones ahora"}}
+ try{
+  if(!hasZone&&userPos){$("#dc").value=cat;map.setView([userPos.lat,userPos.lng],14);await explore(userPos.lat,userPos.lng,cat);return}
+  const g=await api("geo?q="+encodeURIComponent(zone)+(userPos?"&lat="+userPos.lat+"&lng="+userPos.lng:""));
+  if(!g.length)return toast("No encontré esa zona");
+  $("#dc").value=cat;map.setView([g[0].lat,g[0].lng],14);await explore(g[0].lat,g[0].lng,cat)
+ }catch{$("#dmsg").textContent="No pudimos cargar recomendaciones ahora"}}
 function drawSugg(){sLayer.clearLayers();const c=around();
  $("#dlist").innerHTML=sugg.map((s,i)=>`<div class=card><h4>${esc(s.name)}</h4><span class=tag>${esc(s.category)}</span><span class=tag>${s.dist?s.dist.toFixed(1)+" km":""}</span>
  <div style="font-size:13px;color:#aaa;margin-top:6px">${esc(s.address)}<br>${s.hours?"🕒 "+esc(s.hours)+"<br>":""}<i>${esc(s.why)}</i></div>
