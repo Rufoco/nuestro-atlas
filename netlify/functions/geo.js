@@ -1,4 +1,4 @@
-const {ok,json}=require("./_auth");
+const {who,json}=require("./_auth");
 const UA={"User-Agent":"NuestroAtlas/1.0"};
 const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const geo=async(q,lat,lng)=>{
@@ -20,7 +20,7 @@ const geo=async(q,lat,lng)=>{
  return fmt(await call(`bias=${encodeURIComponent(b)}`));
 };
 exports.handler=async(e)=>{
- if(!ok(e))return json(401,{error:"Código incorrecto"});
+ if(!(await who(e)))return json(401,{error:"Sesión inválida"});
  if(!process.env.GEOAPIFY_KEY)return json(500,{error:"Falta GEOAPIFY_KEY"});
  const qp=e.queryStringParameters||{};
  let q=qp.q||"";
