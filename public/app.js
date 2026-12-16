@@ -15,24 +15,48 @@ async function api(path,opt={}){
 const gm=p=>`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
 const dir=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 const msg=e=>{try{return JSON.parse(e.message).error||e.message}catch{return e.message}};
+const qs=new URLSearchParams(location.search);
+if(qs.get("codigo")){localStorage.invcode=qs.get("codigo").toLowerCase();history.replaceState(null,"",location.pathname)}
+const invCode=localStorage.invcode||"";
+let amode="login",smode="join";
+function showAuth(m){amode=m;$("#choose").hidden=true;$("#cred").hidden=false;$("#lerr").textContent="";
+ $("#ctitle").textContent=m==="signup"?"Crea tu cuenta":"Entra a tu cuenta";$("#enter").textContent=m==="signup"?"Crear cuenta 🖤":"Entrar 🖤";
+ $("#pw").autocomplete=m==="signup"?"new-password":"current-password"}
+$("#c-new").onclick=()=>showAuth("signup");$("#c-old").onclick=()=>showAuth("login");
+$("#back").onclick=()=>{$("#choose").hidden=false;$("#cred").hidden=true;$("#lerr").textContent=""};
+if(invCode){$("#inv-banner").hidden=false;$("#inv-banner").textContent="💌 Te invitaron a un atlas. Crea tu cuenta y el código se escribe solo.";$("#ic").value=invCode;showAuth("signup")}
+function showSetup(m){smode=m;$("#schoose").hidden=true;$("#sform").hidden=false;$("#ic").hidden=m!=="join";$("#an").hidden=m!=="new";$("#serr").textContent=""}
+$("#s-join").onclick=()=>showSetup("join");$("#s-new").onclick=()=>showSetup("new");
+$("#sback").onclick=()=>{$("#schoose").hidden=false;$("#sform").hidden=true};
 async function enter(){
  try{
   const me=await api("me");
   $("#login").hidden=true;
-  if(!me.atlas){$("#setup").hidden=false;return}
+  if(!me.atlas){$("#setup").hidden=false;if(invCode)showSetup("join");return}
   $("#setup").hidden=true;await load();$("#app").hidden=false;init()
  }catch(e){$("#login").hidden=false;$("#app").hidden=true}}
 async function authCall(action){
  const r=await fetch("/.netlify/functions/auth",{method:"POST",body:JSON.stringify({action,email:$("#em").value.trim(),password:$("#pw").value})});
  const d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudo entrar");
  ses=d;localStorage.ses=JSON.stringify(d);await enter()}
-$("#enter").onclick=()=>authCall("login").catch(e=>$("#lerr").textContent=msg(e));
-$("#reg").onclick=()=>authCall("signup").catch(e=>$("#lerr").textContent=msg(e));
-const prof=async b=>{try{$("#serr").textContent="";await api("me",{method:"POST",body:JSON.stringify({...b,display_name:$("#dn").value,color:$("#dcol").value})});await enter()}catch(e){$("#serr").textContent=msg(e)}};
-$("#mk").onclick=()=>prof({action:"create",atlas_name:$("#an").value});
-$("#jn").onclick=()=>prof({action:"join",code:$("#ic").value});
+$("#enter").onclick=()=>authCall(amode).catch(e=>$("#lerr").textContent=msg(e));
+const prof=async b=>{try{$("#serr").textContent="";await api("me",{method:"POST",body:JSON.stringify({...b,display_name:$("#dn").value,color:$("#dcol").value})});localStorage.removeItem("invcode");await enter()}catch(e){$("#serr").textContent=msg(e)}};
+$("#go").onclick=()=>prof(smode==="join"?{action:"join",code:$("#ic").value}:{action:"create",atlas_name:$("#an").value});
 $("#out").onclick=()=>{localStorage.removeItem("ses");location.reload()};
-$("#inv").onclick=async()=>{try{const m=await api("me");prompt("Código de invitación (cópialo y compártelo):",m.atlas.invite_code)}catch{toast("No se pudo obtener el código")}};
+function inviteGuide(){
+ api("me").then(m=>{
+  const code=m.atlas.invite_code,link=location.origin+"/?codigo="+code,txt=`💌 Te invito a nuestro atlas de lugares. Abre ${link} y crea tu cuenta. Tu código es ${code}`;
+  const steps=[
+   {e:"📱💗📱",t:"1. Comparte tu código",d:"Envíaselo a tu pareja. Con el enlace, el código se escribe solo.",x:`<div class="code">${esc(code)}</div><div class="row"><button class="btn sm" id="ivc">Copiar enlace</button><a class="btn sm alt" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt)}">Enviar por WhatsApp</a></div>`},
+   {e:"🆕➡️✉️",t:"2. Crea su cuenta",d:"Al abrir el enlace usará su correo y una contraseña (mínimo 6 caracteres).",x:`<div class="mock"><span class="mk hot">🆕 Soy nuevo</span><span class="mk">🔑 Ya tengo cuenta</span></div>`},
+   {e:"💌✨🗺️",t:"3. Elige «Me invitaron»",d:"Pondrá su nombre y color; el código ya viene escrito. Toca Continuar y verán el mismo atlas.",x:`<div class="mock"><span class="mk hot">💌 Me invitaron</span><span class="mk">✨ Crear uno nuevo</span></div>`}];
+  let i=0;const d=$("#dlg");
+  const draw=()=>{const s=steps[i];
+   d.innerHTML=`<div class="guide"><div class="gemoji">${s.e}</div><h3 class="serif">${s.t}</h3><p>${s.d}</p>${s.x}<div class="dots">${steps.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><div class="row"><button class="btn alt" id="gp" ${i?"":"disabled"}>Atrás</button><button class="btn" id="gn">${i<2?"Siguiente":"Listo"}</button></div></div>`;
+   $("#gp").onclick=()=>{i--;draw()};$("#gn").onclick=()=>i<2?(i++,draw()):d.close();
+   const c=$("#ivc");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(link);toast("Enlace copiado 🖤")}catch{prompt("Copia el enlace:",link)}}};
+  draw();d.showModal()}).catch(()=>toast("No se pudo obtener el código"))}
+$("#inv").onclick=inviteGuide;
 if(ses)enter();
 async function load(){places=await api("api");dismissed=await api("api?t=dismissed")}
 let userPos=null,meLayer;
