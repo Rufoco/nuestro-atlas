@@ -2,11 +2,37 @@ const $=s=>document.querySelector(s),CATS=["restaurante","café","bar","viaje","
 let ses=JSON.parse(localStorage.ses||"null"),places=[],dismissed=[],sugg=[],map,layer,sLayer,tab="list";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2800)};
-async function api(path,opt={}){const r=await fetch("/.netlify/functions/"+path,{...opt,headers:{"x-access-code":code,"content-type":"application/json"}});if(r.status===401)throw new Error("401");if(!r.ok)throw new Error(await r.text());return r.json()}
+async function api(path,opt={}){
+ const go=()=>fetch("/.netlify/functions/"+path,{...opt,headers:{authorization:"Bearer "+(ses?.access_token||""),"content-type":"application/json"}});
+ let r=await go();
+ if(r.status===401&&ses?.refresh_token){
+  const x=await fetch("/.netlify/functions/auth",{method:"POST",body:JSON.stringify({action:"refresh",refresh_token:ses.refresh_token})});
+  if(x.ok){ses=await x.json();localStorage.ses=JSON.stringify(ses);r=await go()}
+ }
+ if(r.status===401)throw new Error("401");
+ if(!r.ok)throw new Error(await r.text());
+ return r.json()}
 const gm=p=>`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
 const dir=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
-async function enter(){try{code=$("#code").value||code;await load();localStorage.code=code;$("#login").hidden=true;$("#app").hidden=false;init()}catch(e){$("#lerr").textContent="Código incorrecto o servicio no disponible"}}
-$("#enter").onclick=enter;if(code){$("#code").value=code;enter()}
+const msg=e=>{try{return JSON.parse(e.message).error||e.message}catch{return e.message}};
+async function enter(){
+ try{
+  const me=await api("me");
+  $("#login").hidden=true;
+  if(!me.atlas){$("#setup").hidden=false;return}
+  $("#setup").hidden=true;await load();$("#app").hidden=false;init()
+ }catch(e){$("#login").hidden=false;$("#app").hidden=true}}
+async function authCall(action){
+ const r=await fetch("/.netlify/functions/auth",{method:"POST",body:JSON.stringify({action,email:$("#em").value.trim(),password:$("#pw").value})});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudo entrar");
+ ses=d;localStorage.ses=JSON.stringify(d);await enter()}
+$("#enter").onclick=()=>authCall("login").catch(e=>$("#lerr").textContent=msg(e));
+$("#reg").onclick=()=>authCall("signup").catch(e=>$("#lerr").textContent=msg(e));
+const prof=async b=>{try{$("#serr").textContent="";await api("me",{method:"POST",body:JSON.stringify({...b,display_name:$("#dn").value,color:$("#dcol").value})});await enter()}catch(e){$("#serr").textContent=msg(e)}};
+$("#mk").onclick=()=>prof({action:"create",atlas_name:$("#an").value});
+$("#jn").onclick=()=>prof({action:"join",code:$("#ic").value});
+$("#out").onclick=()=>{localStorage.removeItem("ses");location.reload()};
+if(ses)enter();
 async function load(){places=await api("api");dismissed=await api("api?t=dismissed")}
 let userPos=null,meLayer;
 function locate(center){
