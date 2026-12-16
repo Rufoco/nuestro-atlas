@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s),CATS=["restaurante","café","bar","viaje","parque","cine","museo","mirador","otro"];
 let ses=JSON.parse(localStorage.ses||"null"),places=[],dismissed=[],sugg=[],map,layer,sLayer,tab="list";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let members=[],myName="";
+const col=n=>{const m=members.find(x=>x.display_name===n);return m?m.color:(n==="Dania"?"pink":"blue")};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2800)};
 async function api(path,opt={}){
  const go=()=>fetch("/.netlify/functions/"+path,{...opt,headers:{authorization:"Bearer "+(ses?.access_token||""),"content-type":"application/json"}});
@@ -36,6 +38,8 @@ async function enter(){
     $("#setup").hidden=true;await load();
   $("#atn").textContent=me.atlas.name;
   $("#ats").textContent=(me.members||[]).map(x=>x.display_name).join(" & ")+" · lugares que queremos visitar juntos";
+    members=me.members||[];myName=me.me?.display_name||"";
+  $("#fw").innerHTML='<option value="">Quién</option>'+members.map(x=>`<option>${esc(x.display_name)}</option>`).join("");
   $("#app").hidden=false;init()
  }catch(e){console.error(e);$("#login").hidden=false;$("#app").hidden=true;$("#lerr").textContent="Error: "+String(e.message||e).slice(0,140)}}
 async function authCall(action){
@@ -104,14 +108,14 @@ function filtered(){const q=$("#q").value.toLowerCase(),s=$("#fs").value,c=$("#f
 function render(){const v=places.filter(p=>p.visited).length,n=places.length;
  $("#stats").textContent=`${n} lugares · ${v} visitados · ${n-v} por conocer`;$("#bar").style.width=n?v/n*100+"%":"0";
  const f=filtered();
- $("#list").innerHTML=f.map(p=>`<div class="card ${p.added_by} ${p.visited?"done":""}" data-id="${p.id}"><h4>${p.priority?"⭐ ":""}${esc(p.name)}</h4>
- <span class="tag ${p.added_by}">${esc(p.added_by)}</span><span class="tag">${esc(p.category)}</span>${p.visited?`<span class="tag">${"♥".repeat(p.rating||0)} ${p.visited_date||""}</span>`:""}
+ $("#list").innerHTML=f.map(p=>`<div class="card ${col(p.added_by)} ${p.visited?"done":""}" data-id="${p.id}"><h4>${p.priority?"⭐ ":""}${esc(p.name)}</h4>
+ <span class="tag ${col(p.added_by)}">${esc(p.added_by)}</span><span class="tag">${esc(p.category)}</span>${p.visited?`<span class="tag">${"♥".repeat(p.rating||0)} ${p.visited_date||""}</span>`:""}
  <div style="font-size:13px;color:#aaa;margin-top:6px">${esc(p.address||"")}<br>${esc(p.notes||"")}</div>
  <div class="row"><button class="btn sm" data-a="v">${p.visited?"Desmarcar":"✓ Ya fuimos"}</button>
  <a class="btn sm alt" target="_blank" href="${gm(p)}">Abrir en Google Maps</a><a class="btn sm alt" target="_blank" href="${dir(p)}">Cómo llegar</a>
  <button class="btn sm alt" data-a="c">Centrar</button><button class="btn sm alt" data-a="e">Editar</button><button class="btn sm alt" data-a="d">Eliminar</button></div></div>`).join("")||"<p>Aún no hay lugares. ¡Agreguen el primero!</p>";
  $("#list").querySelectorAll(".card").forEach(el=>el.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,places.find(p=>p.id===el.dataset.id))));
- layer.clearLayers();places.filter(p=>p.lat!=null).forEach(p=>L.marker([p.lat,p.lng],{icon:icon(p.added_by==="Arnulfo"?"💙":"💗",p.visited?"v":"")}).addTo(layer).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.notes||"")}<br><a target=_blank href="${gm(p)}">Abrir en Google Maps</a> · <a target=_blank href="${dir(p)}">Cómo llegar</a>`))}
+ layer.clearLayers();places.filter(p=>p.lat!=null).forEach(p=>L.marker([p.lat,p.lng],{icon:icon(col(p.added_by)==="blue"?"💙":"💗",p.visited?"v":"")}).addTo(layer).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.notes||"")}<br><a target=_blank href="${gm(p)}">Abrir en Google Maps</a> · <a target=_blank href="${dir(p)}">Cómo llegar</a>`))}
 function fit(){const pts=places.filter(p=>p.lat!=null).map(p=>[p.lat,p.lng]);if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:14})}
 async function act(a,p){
  if(a==="c"){if(innerWidth<=800)setTab("map");map.setView([p.lat,p.lng],16);return}
@@ -130,7 +134,7 @@ function surprise(){const pend=places.filter(p=>!p.visited);if(!pend.length)retu
 function form(p){const d=$("#dlg"),e=p||{};let pick={lat:e.lat,lng:e.lng,address:e.address};
  d.innerHTML=`<h3 class="serif">${p?"Editar":"Agregar"} lugar</h3><label>Enlace de Google Maps, nombre o dirección</label><div class=row><input id=gq><button class="btn sm" id=gs>Buscar</button></div><div id=gr></div>
  <label>Nombre</label><input id=fn value="${esc(e.name)}"><label>Categoría</label><select id=fcat>${CATS.map(c=>`<option ${c===e.category?"selected":""}>${c}</option>`).join("")}</select>
- <label>Quién lo agrega</label><select id=fby><option>Arnulfo</option><option ${e.added_by==="Dania"?"selected":""}>Dania</option></select>
+ <label>Quién lo agrega</label><select id=fby>${members.map(x=>`<option ${x.display_name===(e.added_by||myName)?"selected":""}>${esc(x.display_name)}</option>`).join("")}</select>
  <label>Notas</label><textarea id=fno rows=2>${esc(e.notes)}</textarea><label><input type=checkbox id=fpr style="width:auto" ${e.priority?"checked":""}> ⭐ Prioridad</label>
  <small id=fl>${pick.lat!=null?"📍 "+esc(pick.address||pick.lat):"Sin ubicación: busca o toca el mapa"}</small>
  <div class=row><button class="btn alt sm" id=fmap>Marcar en el mapa</button></div><div class=row><button class=btn id=fs2>Guardar</button><button class="btn alt" id=fc2>Cancelar</button></div>`;d.showModal();
@@ -169,7 +173,7 @@ function drawSugg(){sLayer.clearLayers();const c=around();
  <div style="font-size:13px;color:#aaa;margin-top:6px">${esc(s.address)}<br>${s.hours?"🕒 "+esc(s.hours)+"<br>":""}<i>${esc(s.why)}</i></div>
  <div class=row><button class="btn sm" data-i=${i} data-a=a>Agregar a nuestra lista</button><a class="btn sm alt" target=_blank href="${gm(s)}">Abrir en Google Maps</a><button class="btn sm alt" data-i=${i} data-a=n>No me interesa</button></div></div>`).join("")||"<p>Sin sugerencias por ahora.</p>";
  $("#dlist").querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{const s=sugg[b.dataset.i];
-  if(b.dataset.a==="a"){const by=prompt("¿Quién lo agrega? (Arnulfo/Dania)","Dania")||"Dania";await api("api",{method:"POST",body:JSON.stringify({name:s.name,category:s.category,added_by:by,address:s.address,lat:s.lat,lng:s.lng,notes:"Sugerido por la app"})});toast("Agregado 🖤")}
+  if(b.dataset.a==="a"){const by=myName;await api("api",{method:"POST",body:JSON.stringify({name:s.name,category:s.category,added_by:by,address:s.address,lat:s.lat,lng:s.lng,notes:"Sugerido por la app"})});toast("Agregado 🖤")}
   else await api("api?t=dismissed",{method:"POST",body:JSON.stringify({osm_id:s.osm_id,category:s.category})});
   sugg.splice(b.dataset.i,1);await load();render();drawSugg()});
  sugg.forEach(s=>L.marker([s.lat,s.lng],{icon:icon("🤍","s")}).addTo(sLayer).bindPopup(`<b>${esc(s.name)}</b><br><a target=_blank href="${gm(s)}">Abrir en Google Maps</a>`))}
