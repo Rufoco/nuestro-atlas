@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),CATS=["restaurante","café","bar","viaje","parque","cine","museo","mirador","otro"];
-let code=localStorage.code||"",places=[],dismissed=[],sugg=[],map,layer,sLayer,tab="list";
+let ses=JSON.parse(localStorage.ses||"null"),places=[],dismissed=[],sugg=[],map,layer,sLayer,tab="list";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2800)};
 async function api(path,opt={}){const r=await fetch("/.netlify/functions/"+path,{...opt,headers:{"x-access-code":code,"content-type":"application/json"}});if(r.status===401)throw new Error("401");if(!r.ok)throw new Error(await r.text());return r.json()}
