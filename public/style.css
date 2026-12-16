@@ -98,3 +98,21 @@ dialog small{color:var(--mut)}
 .tag.Dania{background:rgba(232,135,156,.16);color:var(--p1);border-color:rgba(232,135,156,.4)}
 #out{background:transparent;color:#ff9aa9;border:1px solid rgba(255,154,169,.5);margin-left:auto}
 #out:hover{background:rgba(255,154,169,.12);border-color:#ff9aa9}
+
+.choose{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.big{width:150px;background:var(--s2);color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:18px 10px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;transition:.2s}
+.big:hover{border-color:var(--p2);transform:translateY(-2px)}
+.big span{font-size:38px}.big b{color:var(--p1)}.big small{color:var(--mut)}
+.banner{background:rgba(232,135,156,.14);border:1px solid rgba(232,135,156,.4);color:var(--p1);border-radius:14px;padding:10px 14px;max-width:300px}
+#cred,#sform{display:flex;flex-direction:column;gap:12px;align-items:center}
+#out{background:transparent;color:#ff9aa9;border:1px solid rgba(255,154,169,.5);margin-left:auto}
+#out:hover{background:rgba(255,154,169,.12);border-color:#ff9aa9}
+.guide{text-align:center}.gemoji{font-size:52px;margin:6px 0}.guide p{color:var(--mut)}
+.code{font-size:30px;letter-spacing:4px;font-weight:600;color:var(--p1);background:var(--s1);border:1px dashed var(--p2);border-radius:14px;padding:12px;margin:12px 0}
+.mock{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.mk{padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.mk.hot{border-color:var(--p2);color:var(--p1);animation:pulse2 1.2s infinite}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 3px rgba(232,135,156,.25)}50%{box-shadow:0 0 0 8px rgba(232,135,156,.05)}}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--p2)}
+.guide .row{justify-content:center}
