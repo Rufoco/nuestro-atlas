@@ -7,13 +7,22 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="login" class="login"><h1>Nuestro Atlas</h1><p>Lugares para guardar y descubrir en pareja</p>
-<input id="em" type="email" placeholder="Correo" autocomplete="email"><input id="pw" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
-<button id="enter" class="btn">Entrar 🖤</button><button id="reg" class="btn alt">Crear cuenta</button><small id="lerr"></small></div>
-<div id="setup" class="login" hidden><h1>Tu atlas</h1><p>Crea uno nuevo o únete con el código de tu pareja</p>
-<input id="dn" placeholder="Tu nombre"><select id="dcol"><option value="blue">Azul 💙</option><option value="pink">Rosa 💗</option></select>
-<input id="an" placeholder="Nombre del atlas (si creas uno)"><input id="ic" placeholder="Código de invitación (si te unes)">
-<button id="mk" class="btn">Crear atlas</button><button id="jn" class="btn alt">Unirme con código</button><small id="serr"></small></div>
-<div id="app" hidden>
+<div id="inv-banner" class="banner" hidden></div>
+<div id="choose" class="choose">
+<button class="big" id="c-new"><span>🆕</span><b>Soy nuevo</b><small>Crear mi cuenta</small></button>
+<button class="big" id="c-old"><span>🔑</span><b>Ya tengo cuenta</b><small>Entrar</small></button></div>
+<div id="cred" hidden><h3 class="serif" id="ctitle"></h3>
+<input id="em" type="email" placeholder="Tu correo" autocomplete="email"><input id="pw" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
+<button id="enter" class="btn">Entrar 🖤</button><button id="back" class="btn alt">← Volver</button></div>
+<small id="lerr"></small></div>
+<div id="setup" class="login" hidden><h1>Tu atlas</h1><p>¿Cómo quieres empezar?</p>
+<div id="schoose" class="choose">
+<button class="big" id="s-join"><span>💌</span><b>Me invitaron</b><small>Tengo un código</small></button>
+<button class="big" id="s-new"><span>✨</span><b>Crear uno nuevo</b><small>Yo empiezo el atlas</small></button></div>
+<div id="sform" hidden><input id="dn" placeholder="Tu nombre"><select id="dcol"><option value="blue">Mi color: Azul 💙</option><option value="pink">Mi color: Rosa 💗</option></select>
+<input id="ic" placeholder="Código de invitación"><input id="an" placeholder="Nombre del atlas (ej. Ana y Luis)">
+<button id="go" class="btn">Continuar 🖤</button><button id="sback" class="btn alt">← Volver</button></div>
+<small id="serr"></small></div>
 <header><h1>Nuestro Atlas</h1><p>Dania &amp; Arnulfo · lugares que queremos visitar juntos</p>
 <small id="since"></small>
 <div class="stats"><span id="stats"></span><div class="bar"><i id="bar"></i></div></div></header>
