@@ -96,3 +96,5 @@ dialog small{color:var(--mut)}
 .card.Arnulfo .btn.alt:hover{border-color:var(--a2)}
 .tag.Arnulfo{background:rgba(91,141,239,.16);color:var(--a1);border-color:rgba(91,141,239,.45)}
 .tag.Dania{background:rgba(232,135,156,.16);color:var(--p1);border-color:rgba(232,135,156,.4)}
+#out{background:transparent;color:#ff9aa9;border:1px solid rgba(255,154,169,.5);margin-left:auto}
+#out:hover{background:rgba(255,154,169,.12);border-color:#ff9aa9}
