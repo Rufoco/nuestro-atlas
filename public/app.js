@@ -33,7 +33,10 @@ async function enter(){
   const me=await api("me");
   $("#login").hidden=true;
   if(!me.atlas){$("#setup").hidden=false;if(invCode)showSetup("join");return}
-  $("#setup").hidden=true;await load();$("#app").hidden=false;init()
+    $("#setup").hidden=true;await load();
+  $("#atn").textContent=me.atlas.name;
+  $("#ats").textContent=(me.members||[]).map(x=>x.display_name).join(" & ")+" · lugares que queremos visitar juntos";
+  $("#app").hidden=false;init()
  }catch(e){console.error(e);$("#login").hidden=false;$("#app").hidden=true;$("#lerr").textContent="Error: "+String(e.message||e).slice(0,140)}}
 async function authCall(action){
  const r=await fetch("/.netlify/functions/auth",{method:"POST",body:JSON.stringify({action,email:$("#em").value.trim(),password:$("#pw").value})});
