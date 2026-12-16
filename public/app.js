@@ -32,6 +32,7 @@ const prof=async b=>{try{$("#serr").textContent="";await api("me",{method:"POST"
 $("#mk").onclick=()=>prof({action:"create",atlas_name:$("#an").value});
 $("#jn").onclick=()=>prof({action:"join",code:$("#ic").value});
 $("#out").onclick=()=>{localStorage.removeItem("ses");location.reload()};
+$("#inv").onclick=async()=>{try{const m=await api("me");prompt("Código de invitación (cópialo y compártelo):",m.atlas.invite_code)}catch{toast("No se pudo obtener el código")}};
 if(ses)enter();
 async function load(){places=await api("api");dismissed=await api("api?t=dismissed")}
 let userPos=null,meLayer;
