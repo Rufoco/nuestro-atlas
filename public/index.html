@@ -6,8 +6,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css"></head><body>
-<div id="login" class="login"><h1>Nuestro Atlas</h1><p>Arnulfo &amp; Dania</p>
-<input id="code" type="password" placeholder="Código de acceso"><button id="enter" class="btn">Entrar 🖤</button><small id="lerr"></small></div>
+<div id="login" class="login"><h1>Nuestro Atlas</h1><p>Lugares para guardar y descubrir en pareja</p>
+<input id="em" type="email" placeholder="Correo" autocomplete="email"><input id="pw" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
+<button id="enter" class="btn">Entrar 🖤</button><button id="reg" class="btn alt">Crear cuenta</button><small id="lerr"></small></div>
+<div id="setup" class="login" hidden><h1>Tu atlas</h1><p>Crea uno nuevo o únete con el código de tu pareja</p>
+<input id="dn" placeholder="Tu nombre"><select id="dcol"><option value="blue">Azul 💙</option><option value="pink">Rosa 💗</option></select>
+<input id="an" placeholder="Nombre del atlas (si creas uno)"><input id="ic" placeholder="Código de invitación (si te unes)">
+<button id="mk" class="btn">Crear atlas</button><button id="jn" class="btn alt">Unirme con código</button><small id="serr"></small></div>
 <div id="app" hidden>
 <header><h1>Nuestro Atlas</h1><p>Dania &amp; Arnulfo · lugares que queremos visitar juntos</p>
 <small id="since"></small>
