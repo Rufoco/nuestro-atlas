@@ -1,7 +1,7 @@
-const {ok,json}=require("./_auth");
+const {who,json}=require("./_auth");
 const CAT={restaurante:"catering.restaurant",café:"catering.cafe",bar:"catering.bar,catering.pub",parque:"leisure.park",cine:"entertainment.cinema",museo:"entertainment.museum",mirador:"tourism.attraction",viaje:"tourism.attraction",otro:"tourism.attraction"};
 exports.handler=async(e)=>{
- if(!ok(e))return json(401,{error:"Código incorrecto"});
+ if(!(await who(e)))return json(401,{error:"Sesión inválida"});
  if(!process.env.GEOAPIFY_KEY)return json(500,{error:"Falta GEOAPIFY_KEY"});
  const {lat,lng,cat="café",r="4000"}=e.queryStringParameters||{};
  const c=CAT[cat]||CAT.otro;
