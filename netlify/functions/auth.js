@@ -10,6 +10,21 @@ exports.handler=async(e)=>{
  const SB=process.env.SUPABASE_URL,K=process.env.SUPABASE_ANON_KEY;
  if(!K)return json(500,{error:"Falta SUPABASE_ANON_KEY"});
  let b={};try{b=JSON.parse(e.body||"{}")}catch{}
+  if(b.action==="recover"){
+  try{
+   const r=await fetch(`${SB}/auth/v1/recover`,{method:"POST",headers:{apikey:K,"content-type":"application/json"},body:JSON.stringify({email:b.email})});
+   if(r.status===429)return json(400,{error:"Demasiados intentos, espera un momento"});
+  }catch{}
+  return json(200,{ok:true});
+ }
+ if(b.action==="update"){
+  try{
+   const r=await fetch(`${SB}/auth/v1/user`,{method:"PUT",headers:{apikey:K,Authorization:`Bearer ${b.token}`,"content-type":"application/json"},body:JSON.stringify({password:b.password})});
+   const d=await r.json();
+   if(!r.ok)return json(400,{error:tr(d)});
+   return json(200,{ok:true});
+  }catch(err){return json(500,{error:String(err)});}
+ }
  let path,body;
  if(b.action==="signup"){path="signup";body={email:b.email,password:b.password}}
  else if(b.action==="login"){path="token?grant_type=password";body={email:b.email,password:b.password}}
