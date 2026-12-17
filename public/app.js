@@ -23,7 +23,7 @@ const invCode=localStorage.invcode||"";
 let amode="login",smode="join";
 function showAuth(m){amode=m;$("#choose").hidden=true;$("#cred").hidden=false;$("#lerr").textContent="";
  $("#ctitle").textContent=m==="signup"?"Crea tu cuenta":"Entra a tu cuenta";$("#enter").textContent=m==="signup"?"Crear cuenta 🖤":"Entrar 🖤";
- $("#pw").autocomplete=m==="signup"?"new-password":"current-password"}
+ $("#pw").autocomplete=m==="signup"?"new-password":"current-password";$("#forgot").hidden=m!=="login"}
 $("#c-new").onclick=()=>showAuth("signup");$("#c-old").onclick=()=>showAuth("login");
 $("#back").onclick=()=>{$("#choose").hidden=false;$("#cred").hidden=true;$("#lerr").textContent=""};
 if(invCode){$("#inv-banner").hidden=false;$("#inv-banner").textContent="💌 Te invitaron a un atlas. Crea tu cuenta y el código se escribe solo.";$("#ic").value=invCode;showAuth("signup")}
@@ -64,7 +64,24 @@ function inviteGuide(){
    const c=$("#ivc");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(link);toast("Enlace copiado 🖤")}catch{prompt("Copia el enlace:",link)}}};
   draw();d.showModal()}).catch(()=>toast("No se pudo obtener el código"))}
 $("#inv").onclick=inviteGuide;
-if(ses)enter();
+$("#forgot").onclick=async()=>{
+ const em=$("#em").value.trim();
+ if(!em)return $("#lerr").textContent="Escribe tu correo arriba y vuelve a tocar «¿Olvidaste tu contraseña?»";
+ try{const r=await fetch("/.netlify/functions/auth",{method:"POST",body:JSON.stringify({action:"recover",email:em})});const d=await r.json();
+  $("#lerr").textContent=r.ok?"📩 Si ese correo tiene cuenta, te enviamos un enlace para crear una contraseña nueva.":(d.error||"No se pudo enviar")}
+ catch{$("#lerr").textContent="No se pudo enviar"}};
+const hp=new URLSearchParams(location.hash.slice(1));
+if(hp.get("access_token")){
+ const tk=hp.get("access_token"),rt=hp.get("refresh_token");history.replaceState(null,"",location.pathname);
+ if(hp.get("type")==="recovery"){
+  $("#login").hidden=true;$("#reset").hidden=false;
+  $("#nps").onclick=async()=>{try{
+   const r=await fetch("/.netlify/functions/auth",{method:"POST",body:JSON.stringify({action:"update",token:tk,password:$("#np").value})});
+   const d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudo guardar");
+   ses={access_token:tk,refresh_token:rt};localStorage.ses=JSON.stringify(ses);$("#reset").hidden=true;await enter()
+  }catch(e){$("#rerr").textContent=msg(e)}}
+ }else{ses={access_token:tk,refresh_token:rt};localStorage.ses=JSON.stringify(ses);enter()}
+}else if(ses)enter();
 async function load(){places=await api("api");dismissed=await api("api?t=dismissed")}
 let userPos=null,meLayer;
 function locate(center){
